@@ -39,34 +39,73 @@ svg{flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes pulseAlert{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 
-/* Hero */
-.hero{height:390px;position:relative;background:linear-gradient(172deg,#92d2ee 0%,#bce8f5 44%,#ffedc8 78%);isolation:isolate}
-.scene,.scene img,.scene svg,.scene:after{position:absolute;width:100%;left:0;pointer-events:none}
-.scene{top:0;bottom:0;overflow:hidden;z-index:-1}
-.scene img{bottom:0;height:47%}
-.scene svg{top:0;height:58%}
-.scene:after{content:"";top:0;height:100%}
-.sunlight{position:absolute;top:36%;left:76%;width:19%;padding-top:19%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(#fffbd4,#ffcf52);box-shadow:0 0 0 12px #fff7b854,0 0 0 26px #fff7b834,0 0 0 43px #fff7b824,0 0 65px 18px #fff5aa96}
-.cirrus{opacity:.76}
-.cloud,.drizzle{display:none}
-.clouds{background:linear-gradient(#a9c6da,#dfe9ec 65%,#ffedc8)}
-.clouds .sunlight{opacity:.46}
-.clouds .cloud,.rainy .drizzle{display:block}
-.rainy .scene img{filter:saturate(.58)}
-.night{color:#fff;background:linear-gradient(#102846,#235486 45%,#886c91 73%)}
-.night .sunlight{background:#fffad3;box-shadow:0 0 0 12px #ccefff0c,0 0 0 26px #ccefff0c,0 0 45px #ffecac55;transform:translate(-50%,-50%) scale(.72)}
-.night .scene svg{opacity:.55}
-.night .scene img{filter:brightness(.61) saturate(.71)}
-.night .scene:after{background:linear-gradient(transparent 47%,#15306163)}
-.hero-inner{padding:21px calc(var(--pad) + 4px) 0}
+/* Hero com cenas animadas de Juazeiro e iluminação por turno (manhã, tarde e noite) */
+.hero{height:390px;position:relative;background:linear-gradient(172deg,#92d2ee 0%,#bce8f5 44%,#ffedc8 78%);isolation:isolate;overflow:hidden;color:#0f2e3c;transition:color .6s ease}
+.scene,.scene-slides,.scene-img,.scene-fx,.scene-scrim,.scene-glow{position:absolute;inset:0;width:100%;height:100%;left:0;top:0;pointer-events:none}
+.scene{overflow:hidden;z-index:-1}
+.scene-slides{background:#c9dce3}
+.scene-img{object-fit:cover;object-position:center 55%;opacity:0;transform:scale(1.06);transition:opacity 1.15s ease-in-out,filter .9s ease;will-change:opacity,transform}
+.scene-img.show{opacity:1}
+.scene-img.ken-a{animation:kenBurnsA 13s ease-in-out forwards}
+.scene-img.ken-b{animation:kenBurnsB 13s ease-in-out forwards}
+@keyframes kenBurnsA{0%{transform:scale(1.03) translate3d(-1.4%,0,0)}100%{transform:scale(1.11) translate3d(1.6%,-1%,0)}}
+@keyframes kenBurnsB{0%{transform:scale(1.10) translate3d(1.5%,-0.8%,0)}100%{transform:scale(1.03) translate3d(-1.5%,0.6%,0)}}
+@keyframes twinkle{0%,100%{opacity:.35}50%{opacity:.95}}
+@keyframes rainFall{0%{transform:translate3d(0,-14px,0);opacity:.2}50%{opacity:.78}100%{transform:translate3d(-12px,26px,0);opacity:.1}}
+
+/* Iluminação: MANHÃ (fresca, luminosa e clara) */
+.shift-manha{color:#0e2e3d;background:linear-gradient(172deg,#9ad7f0 0%,#ccebf6 48%,#fff0cf 84%)}
+.shift-manha .scene-img{filter:brightness(1.04) contrast(1.02) saturate(1.06)}
+.shift-manha .scene-glow{background:radial-gradient(circle at 82% 24%,rgba(255,244,186,.72) 0%,rgba(255,233,156,.32) 26%,rgba(255,233,156,0) 60%)}
+.shift-manha .scene-scrim{background:linear-gradient(156deg,rgba(220,242,252,.88) 0%,rgba(241,249,248,.66) 36%,rgba(255,246,225,.24) 64%,rgba(16,47,58,.24) 100%)}
+.shift-manha .hero-inner{text-shadow:0 1px 12px rgba(255,255,255,.72)}
+
+/* Iluminação: TARDE (dourada, quente e solar do sertão) */
+.shift-tarde{color:#fff;background:linear-gradient(168deg,#7c3a1d 0%,#c76b32 45%,#f4b165 88%)}
+.shift-tarde .scene-img{filter:brightness(.88) contrast(1.09) saturate(1.24) sepia(.22)}
+.shift-tarde .scene-glow{background:radial-gradient(circle at 80% 34%,rgba(255,214,122,.76) 0%,rgba(255,148,66,.36) 28%,rgba(255,130,50,0) 64%)}
+.shift-tarde .scene-scrim{background:linear-gradient(160deg,rgba(64,28,12,.76) 0%,rgba(128,58,20,.48) 38%,rgba(224,128,46,.18) 68%,rgba(36,18,9,.46) 100%)}
+.shift-tarde .hero-inner{text-shadow:0 2px 14px rgba(48,18,4,.58)}
+.shift-tarde .refresh{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.36);color:#fff}
+.shift-tarde .tag{background:rgba(255,247,232,.9);color:#7a3408}
+
+/* Iluminação: NOITE (luar azulado, estrelas e reflexos noturnos) */
+.shift-noite{color:#fff;background:linear-gradient(170deg,#091934 0%,#163560 48%,#253c61 88%)}
+.shift-noite .scene-img{filter:brightness(.44) contrast(1.2) saturate(.60) sepia(.34) hue-rotate(184deg)}
+.shift-noite .scene-glow{background:radial-gradient(circle at 80% 24%,rgba(218,236,255,.42) 0%,rgba(130,178,238,.18) 24%,rgba(130,178,238,0) 56%),radial-gradient(ellipse at 52% 94%,rgba(255,204,112,.22) 0%,rgba(255,180,82,0) 58%)}
+.shift-noite .scene-scrim{background:linear-gradient(164deg,rgba(7,20,44,.82) 0%,rgba(15,36,72,.52) 42%,rgba(12,28,58,.32) 72%,rgba(6,15,34,.66) 100%)}
+.shift-noite .hero-inner{text-shadow:0 2px 14px rgba(4,12,28,.7)}
+.shift-noite .refresh{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:#fff}
+.shift-noite .tag{background:rgba(220,238,255,.9);color:#0f2e4c}
+
+/* Modificadores climáticos (nuvens e chuva) */
+.scene-fx svg{width:100%;height:100%;display:block}
+.fx-stars,.fx-cloud,.fx-rain{display:none}
+.shift-noite:not(.clouds) .fx-stars{display:block}
+.fx-stars circle{animation:twinkle 3.8s ease-in-out infinite}
+.fx-stars circle:nth-child(2n){animation-delay:1.4s}
+.fx-stars circle:nth-child(3n){animation-delay:2.6s}
+.clouds .scene-glow{opacity:.38}
+.clouds .scene-img{filter:brightness(.92) contrast(1.02) saturate(.82)}
+.shift-tarde.clouds .scene-img{filter:brightness(.78) contrast(1.06) saturate(.92) sepia(.12)}
+.shift-noite.clouds .scene-img{filter:brightness(.36) contrast(1.18) saturate(.48) sepia(.32) hue-rotate(186deg)}
+.clouds .fx-cloud{display:block;opacity:.52}
+.shift-noite .fx-cloud{opacity:.24}
+.rainy .fx-rain{display:block;animation:rainFall 1.35s linear infinite}
+
+.scene-pill{position:absolute;right:var(--pad);bottom:40px;z-index:2;display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:10.5px;font-weight:750;letter-spacing:.1px;background:rgba(15,38,48,.52);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:none;max-width:70%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scene-pill i{width:6px;height:6px;border-radius:50%;background:#ffd36a;flex-shrink:0}
+.shift-manha .scene-pill i{background:#ffe07d}
+.shift-tarde .scene-pill i{background:#ff9f43}
+.shift-noite .scene-pill i{background:#9ecaff}
+.hero-inner{position:relative;z-index:1;padding:21px calc(var(--pad) + 4px) 0}
 .place,.page-head>div{min-width:0}
 .picker{min-height:32px;max-width:100%;text-align:left}
 .picker b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:21px;letter-spacing:-.75px;line-height:1.45}
 .picker svg:first-child{margin-right:6px;stroke-width:2.2}
 .picker svg:last-child{margin-left:7px;stroke-width:2.6}
-.date{font-weight:600;font-size:13px;margin:2px 0 0 1px;opacity:.86}
-.hero .refresh{background:#ffffff68;border:1px solid #ffffff57;margin-left:8px;align-self:flex-start;margin-top:3px}
-.night .refresh{background:#ffffff21}
+.date{font-weight:600;font-size:13px;margin:2px 0 0 1px;opacity:.92}
+.hero .refresh{background:rgba(255,255,255,.52);border:1px solid rgba(255,255,255,.55);margin-left:8px;align-self:flex-start;margin-top:3px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .reading{margin-top:22px}
 .temperature{display:flex;align-items:flex-start;font-size:89px;font-weight:700;letter-spacing:-6px;line-height:1.13;margin-left:-4px;font-variant-numeric:lining-nums}
 .temperature span{font-size:35px;font-weight:600;letter-spacing:-2px;margin:10px 0 0 5px}

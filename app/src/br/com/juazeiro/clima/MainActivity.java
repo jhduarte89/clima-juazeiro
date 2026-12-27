@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private FrameLayout webContainer;
     private WebView web;
-    private String appVersionName = "2.4.2";
+    private String appVersionName = "2.5.0";
 
     // Camada nativa do vídeo de abertura
     private FrameLayout splashLayer;
@@ -706,13 +706,14 @@ public class MainActivity extends Activity {
                 if (path.startsWith("/api/")) {
                     return handleApiProxy(path);
                 }
-                if (path.matches("/[a-zA-Z0-9_-]+\\.(html|js|css|ttf|svg|txt)")) {
+                if (path.matches("/[a-zA-Z0-9_-]+\\.(html|js|css|ttf|svg|txt|webp|jpg|jpeg|png|gif)")) {
                     String asset = path.substring(1);
                     try {
                         InputStream in = getAssets().open(asset);
                         String type = mime(asset);
-                        String encoding = "font/ttf".equals(type) ? null : "UTF-8";
-                        return new WebResourceResponse(type, encoding, in);
+                        boolean binary = type.startsWith("font/")
+                                || (type.startsWith("image/") && !"image/svg+xml".equals(type));
+                        return new WebResourceResponse(type, binary ? null : "UTF-8", in);
                     } catch (IOException e) {
                         return notFound();
                     }
@@ -1029,6 +1030,10 @@ public class MainActivity extends Activity {
         if (name.endsWith(".css")) return "text/css";
         if (name.endsWith(".ttf")) return "font/ttf";
         if (name.endsWith(".svg")) return "image/svg+xml";
+        if (name.endsWith(".webp")) return "image/webp";
+        if (name.endsWith(".jpg") || name.endsWith(".jpeg")) return "image/jpeg";
+        if (name.endsWith(".png")) return "image/png";
+        if (name.endsWith(".gif")) return "image/gif";
         return "text/plain";
     }
 }

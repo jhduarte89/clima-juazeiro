@@ -32,8 +32,26 @@ function appVersion() {
       if (v) return v;
     }
   } catch (e) {}
-  return '2.4.2';
+  return '2.5.0';
 }
+
+const SCENES = [
+  { file: 'cena-orla.webp', label: 'Orla de Juazeiro' },
+  { file: 'cena-ilha-fogo.webp', label: 'Ilha do Fogo' },
+  { file: 'cena-vaporzinho.webp', label: 'Vaporzinho Saldanha' },
+  { file: 'cena-rodeadouro.webp', label: 'Ilha do Rodeadouro' },
+  { file: 'cena-joao-gilberto.webp', label: 'Casa de João Gilberto' },
+  { file: 'cena-paco.webp', label: 'Paço Municipal' },
+  { file: 'cena-barracas.webp', label: 'Praia do Rodeadouro' }
+];
+const SHIFT_LABELS = { manha: 'Manhã', tarde: 'Tarde', noite: 'Noite' };
+const SCENE_INTERVAL = 10000;
+const savedSceneIdx = Number(storage('heroSceneIdx'));
+let sceneIdx = Number.isInteger(savedSceneIdx) && savedSceneIdx >= 0 ? (savedSceneIdx + 1) % SCENES.length : 0;
+storage('heroSceneIdx', sceneIdx);
+let sceneSlot = 'a';
+let sceneStep = 0;
+let sceneBusy = false;
 
 function storage(key, value) {
   try {
@@ -192,21 +210,88 @@ function activeSourceNames() {
 function stamp() {
   return '<div class="stamp">' + esc(activeSourceNames()) + ' · ' + (cached ? 'Dados salvos' : 'Atualização') + ' às ' + esc(data.current.time.slice(11)) + ' · Horário da Bahia</div>';
 }
+function dayShift(c) {
+  if (c && c.is_day === 0) return 'noite';
+  let h;
+  if (c && typeof c.time === 'string' && c.time.length >= 13) {
+    h = Number(c.time.slice(11, 13));
+  } else {
+    h = Number(new Date(Date.now() - 3 * 3600000).toISOString().slice(11, 13));
+  }
+  if (!finite(h)) return 'manha';
+  if (h < 5 || h >= 18) return 'noite';
+  if (h < 12) return 'manha';
+  return 'tarde';
+}
 function situation(c) {
-  const night = !c.is_day;
+  const shift = dayShift(c);
   const cover = c.weather_code >= 3;
-  return (night ? ' night' : '') + (cover ? ' clouds' : '') + (c.weather_code >= 51 ? ' rainy' : '');
+  return ' shift-' + shift + (cover ? ' clouds' : '') + (c.weather_code >= 51 ? ' rainy' : '');
 }
 function landscape(c) {
-  return '<div class="scene" aria-hidden="true"><div class="sunlight"></div>' +
-    '<svg viewBox="0 0 440 230" preserveAspectRatio="none"><g class="cirrus" fill="#fffdf3">' +
-    '<path d="M460 90H368q20 0 25-10q12-17 24-8q19-24 43-11Z"/>' +
-    '<path d="M450 93H396L440 96Z M251 96L302 98H231Z M193 91H236L227 89Z M338 159L407 156H446V161H335Z"/>' +
-    '<path d="M191 191H258Q243 191 239 184Q234 176 224 180Q213 166 202 178Q199 184 191 184H185Q177 184 175 191Z"/></g>' +
-    '<g fill="none" stroke="#245964" stroke-width="1.65" stroke-linecap="round"><path d="M209 132q6-1 9 4q1-5 6-7M230 119q4 0 6 3q1-4 5-5M239 146q5-2 8 2q1-4 6-6"/></g>' +
-    '<g class="cloud" fill="#f7faf9"><path d="M260 177Q260 157 281 157Q285 135 303 135Q329 102 351 146Q383 141 381 177Z"/></g>' +
-    '<path class="drizzle" stroke="#5790a5" stroke-width="3" stroke-linecap="round" d="M286 185l-4 11m20-11-6 18m23-18-4 11m22-11-6 18m23-18-4 11"/>' +
-    '</svg><img src="orla.svg" alt=""></div>';
+  const current = SCENES[sceneIdx] || SCENES[0];
+  const next = SCENES[(sceneIdx + 1) % SCENES.length];
+  const ken = sceneStep % 2 === 0 ? 'ken-a' : 'ken-b';
+  const aShow = sceneSlot === 'a';
+  return '<div class="scene" aria-hidden="true">' +
+    '<div class="scene-slides">' +
+      '<img class="scene-img a' + (aShow ? ' show ' + ken : '') + '" src="' + (aShow ? current.file : next.file) + '" alt="">' +
+      '<img class="scene-img b' + (!aShow ? ' show ' + ken : '') + '" src="' + (!aShow ? current.file : next.file) + '" alt="">' +
+    '</div>' +
+    '<div class="scene-glow"></div>' +
+    '<div class="scene-scrim"></div>' +
+    '<div class="scene-fx"><svg viewBox="0 0 400 390" preserveAspectRatio="xMidYMin slice">' +
+      '<g class="fx-stars" fill="#fffdf0">' +
+        '<path d="M326 112a16 16 0 1 0 18 18 12.5 12.5 0 1 1-18-18z" opacity=".88"/>' +
+        '<circle cx="244" cy="48" r="1.6"/><circle cx="288" cy="74" r="1.3"/><circle cx="356" cy="148" r="1.4"/>' +
+        '<circle cx="210" cy="86" r="1.2"/><circle cx="302" cy="158" r="1.3"/><circle cx="268" cy="124" r="1.1"/>' +
+        '<circle cx="348" cy="82" r="1.4"/><circle cx="232" cy="138" r="1.1"/>' +
+      '</g>' +
+      '<g class="fx-cloud" fill="#f7faf9">' +
+        '<path d="M236 172Q236 150 258 150Q263 128 282 128Q308 94 331 139Q362 134 360 172Z"/>' +
+      '</g>' +
+      '<path class="fx-rain" stroke="#cfe8f8" stroke-width="2.2" stroke-linecap="round" d="M238 78l-8 24m28-14l-9 26m31-20l-8 24m30-16l-9 26m32-22l-8 24m30-14l-9 26m-130 34l-8 24m34-16l-9 26m35-20l-8 24m36-14l-9 26"/>' +
+    '</svg></div></div>';
+}
+function scenePill(c) {
+  const current = SCENES[sceneIdx] || SCENES[0];
+  const shift = dayShift(c);
+  return '<button class="scene-pill" data-do="nextScene" aria-label="Trocar paisagem de Juazeiro"><i></i><span>' +
+    esc(current.label) + ' · ' + SHIFT_LABELS[shift] + '</span></button>';
+}
+function advanceScene(manual = false) {
+  if (sceneBusy) return;
+  if (!manual && (tab !== 0 || document.hidden || modal || isSplashActive())) return;
+  const imgA = $('.scene-img.a');
+  const imgB = $('.scene-img.b');
+  if (!imgA || !imgB) return;
+  const nextIdx = (sceneIdx + 1) % SCENES.length;
+  const next = SCENES[nextIdx];
+  const incoming = sceneSlot === 'a' ? imgB : imgA;
+  const outgoing = sceneSlot === 'a' ? imgA : imgB;
+  sceneBusy = true;
+  const finishSwap = () => {
+    sceneIdx = nextIdx;
+    sceneSlot = sceneSlot === 'a' ? 'b' : 'a';
+    sceneStep++;
+    storage('heroSceneIdx', sceneIdx);
+    const ken = sceneStep % 2 === 0 ? 'ken-a' : 'ken-b';
+    incoming.src = next.file;
+    incoming.classList.remove('ken-a', 'ken-b', 'show');
+    void incoming.offsetWidth;
+    incoming.classList.add('show', ken);
+    outgoing.classList.remove('show');
+    const pillSpan = $('.scene-pill span');
+    if (pillSpan) {
+      const c = data ? data.current : { is_day: 1, weather_code: 0 };
+      pillSpan.textContent = next.label + ' · ' + SHIFT_LABELS[dayShift(c)];
+    }
+    setTimeout(() => { sceneBusy = false; }, 900);
+  };
+  const pre = new Image();
+  pre.onload = finishSwap;
+  pre.onerror = () => { sceneBusy = false; };
+  pre.src = next.file;
 }
 
 function alertBanner(ev) {
@@ -334,7 +419,7 @@ function home() {
   return '<div class="hero' + situation(c) + '">' + landscape(c) + '<div class="hero-inner"><div class="row"><div class="place">' + picker() +
     '<div class="date">' + (chosen ? 'Juazeiro, BA · ' + dateText(t, true) : dateText(t)) + (data ? ' · ' + esc(c.time.slice(11)) : '') + '</div></div>' + refreshButton() + '</div>' +
     (chosen ? '<button class="tag" data-do="method">' + icon('leaf', 14) + 'Estimativa experimental</button>' : '') +
-    reading + '</div></div>' +
+    reading + '</div>' + scenePill(c) + '</div>' +
     '<div class="content overlap">' +
     (data ? alertBanner(ev) + metrics(ev) + status() + (chosen ? '<p class="note">Umidade, UV/UVA, chuva e vento de Juazeiro</p>' : '') + hourly(f) + sourcesStrip() : offline()) +
     compareCard() + '<button class="dg-entry" data-do="tab" data-id="5"><span><b>Dengue em Juazeiro</b><small>Registros por bairro e histórico de chuva</small></span>' + icon('right', 18) + '</button>' + (data ? stamp() : '') + '</div>';
@@ -834,6 +919,7 @@ document.addEventListener('click', e => {
       if (nextTab >= 0 && nextTab < settings.length) go(nextTab);
       break;
     }
+    case 'nextScene': advanceScene(true); break;
     case 'dengueAno': Dengue.changeYear(id); break;
     case 'dengueBairro': Dengue.choose(id); break;
     case 'locations': go(3); break;
@@ -941,5 +1027,6 @@ window.retomar = () => {
 window.addEventListener('online', () => { if (failed || !data) update(false); });
 document.addEventListener('visibilitychange', window.retomar);
 setInterval(window.retomar, 60000);
+setInterval(() => advanceScene(false), SCENE_INTERVAL);
 render();
 update(false);
