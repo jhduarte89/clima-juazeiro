@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "package": "br.com.juazeiro.clima.dengue",
-  "version": "2.5.0",
-  "versionCode": 9,
-  "bytes": 11986741,
-  "sha256": "5ee3a271f82c251236e4319089fef17686f032b51f87c25d922bd4fde9184eb9"
+  "version": "2.5.1",
+  "versionCode": 10,
+  "bytes": 11990837,
+  "sha256": "50765aaa6ac238f8c9658c93040cb9bbc4b3217230124688b178c68d72c184bb"
 }
