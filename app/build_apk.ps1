@@ -1,13 +1,13 @@
 param(
   [string]$SdkRoot = $(if ($env:ANDROID_HOME) { $env:ANDROID_HOME } elseif ($env:ANDROID_SDK_ROOT) { $env:ANDROID_SDK_ROOT } else { "$env:LOCALAPPDATA\Android\Sdk" }),
   [string]$JdkHome = $env:JAVA_HOME,
-  [string]$OutputApk = ".\Clima-Juazeiro-v2.5.0-Dengue.apk",
+  [string]$OutputApk = ".\Clima-Juazeiro-v2.5.1-Dengue.apk",
   [string]$KeystorePath = $env:CLIMA_KEYSTORE_PATH,
   [string]$KeyAlias = $(if ($env:CLIMA_KEY_ALIAS) { $env:CLIMA_KEY_ALIAS } else { "juazeiro" }),
   [string]$KeystorePass = $env:CLIMA_KEYSTORE_PASS,
   [string]$KeyPass = $env:CLIMA_KEY_PASS,
-  [int]$VersionCode = 9,
-  [string]$VersionName = "2.5.0"
+  [int]$VersionCode = 10,
+  [string]$VersionName = "2.5.1"
 )
 
 $ErrorActionPreference = "Stop"

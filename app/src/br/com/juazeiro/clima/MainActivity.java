@@ -110,7 +110,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private FrameLayout webContainer;
     private WebView web;
-    private String appVersionName = "2.5.0";
+    private String appVersionName = "2.5.1";
 
     // Camada nativa do vídeo de abertura
     private FrameLayout splashLayer;
@@ -168,6 +168,9 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        if (settings.getTextZoom() > 106) {
+            settings.setTextZoom(106);
+        }
 
         web.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
         web.setWebViewClient(new LocalClient());

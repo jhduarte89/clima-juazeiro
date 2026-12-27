@@ -32,7 +32,7 @@ function appVersion() {
       if (v) return v;
     }
   } catch (e) {}
-  return '2.5.0';
+  return '2.5.1';
 }
 
 const SCENES = [
@@ -294,19 +294,25 @@ function advanceScene(manual = false) {
   pre.src = next.file;
 }
 
+function shortAlertName(a) {
+  if (!a) return '';
+  if (a.type === 'umidade') return 'Umidade ' + (a.metric || 'baixa');
+  if (a.type === 'uv') return a.title.replace(/\s*\([^)]*\)/g, '').replace(/\s*&\s*UVA/i, '').replace(/^Índice\s+/i, '').trim() + (a.metric ? ' (' + a.metric.replace(/^UV\s*/i, '') + ')' : '');
+  if (a.type === 'calor') return 'Calor ' + (a.metric || 'elevado');
+  return a.title.split(' · ')[0];
+}
 function alertBanner(ev) {
   if (!ev || !ev.count) return '';
-  const top = ev.alerts[0];
-  const titles = ev.alerts.map(a => a.title.split(' · ')[0]).slice(0, 2).join(' + ');
+  const titles = ev.alerts.slice(0, 2).map(shortAlertName).join(' · ');
   const extraCount = ev.count > 2 ? ' (+' + (ev.count - 2) + ')' : '';
   return '<button class="alert-banner lv-' + ev.highest + '" data-do="openAlerts">' +
-    '<span class="ab-ico">' + icon(ev.highest === 'emergencia' ? 'alert' : 'shield', 22) + '</span>' +
+    '<span class="ab-ico">' + icon(ev.highest === 'emergencia' ? 'alert' : 'shield', 20) + '</span>' +
     '<span class="ab-body">' +
-      '<span class="ab-kicker">Aviso OMS · ' + esc(ev.highestMeta.label) + (ev.count > 1 ? ' (' + ev.count + ' alertas)' : '') + '</span>' +
+      '<span class="ab-kicker">Aviso OMS · ' + esc(ev.highestMeta.label) + (ev.count > 1 ? ' · ' + ev.count + ' alertas' : '') + '</span>' +
       '<b>' + esc(titles + extraCount) + '</b>' +
-      '<small>Toque para ver como proceder segundo a OMS</small>' +
+      '<small>Toque para ver orientações da OMS</small>' +
     '</span>' +
-    icon('right', 18) +
+    icon('right', 17) +
   '</button>';
 }
 
@@ -414,12 +420,15 @@ function home() {
   if (data) {
     reading = '<div class="reading' + (chosen ? ' decimal' : '') + '"><div class="temperature">' + label(f.now, digits()) + '<span>°C</span></div>' +
       '<div class="condition">' + condition(c.weather_code, c.is_day) + '</div>' +
-      '<div class="highlow">' + icon('up', 16) + temp(f.max[0], digits()) + icon('low', 16) + temp(f.min[0], digits()) + '</div></div>';
+      '<div class="hero-foot"><div class="highlow">' + icon('up', 15) + temp(f.max[0], digits()) + icon('low', 15) + temp(f.min[0], digits()) + '</div>' +
+      scenePill(c) + '</div></div>';
+  } else {
+    reading = '<div class="hero-foot hero-foot-only">' + scenePill(c) + '</div>';
   }
   return '<div class="hero' + situation(c) + '">' + landscape(c) + '<div class="hero-inner"><div class="row"><div class="place">' + picker() +
     '<div class="date">' + (chosen ? 'Juazeiro, BA · ' + dateText(t, true) : dateText(t)) + (data ? ' · ' + esc(c.time.slice(11)) : '') + '</div></div>' + refreshButton() + '</div>' +
     (chosen ? '<button class="tag" data-do="method">' + icon('leaf', 14) + 'Estimativa experimental</button>' : '') +
-    reading + '</div>' + scenePill(c) + '</div>' +
+    reading + '</div></div>' +
     '<div class="content overlap">' +
     (data ? alertBanner(ev) + metrics(ev) + status() + (chosen ? '<p class="note">Umidade, UV/UVA, chuva e vento de Juazeiro</p>' : '') + hourly(f) + sourcesStrip() : offline()) +
     compareCard() + '<button class="dg-entry" data-do="tab" data-id="5"><span><b>Dengue em Juazeiro</b><small>Registros por bairro e histórico de chuva</small></span>' + icon('right', 18) + '</button>' + (data ? stamp() : '') + '</div>';
