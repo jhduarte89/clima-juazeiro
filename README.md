@@ -4,7 +4,7 @@ Aplicativo Android sobre o tempo, os alertas meteorológicos e a dengue em Juaze
 
 ## Download
 
-Baixe o [APK da versão 2.4](https://raw.githubusercontent.com/jhduarte89/clima-juazeiro/main/downloads/v2.4.0/Clima-Juazeiro-v2.4.0-Dengue.apk) ou veja as [versões publicadas](https://github.com/jhduarte89/clima-juazeiro/releases). No celular, abra o arquivo e confirme a instalação pelo Android.
+Baixe o [APK da versão 2.4.1](https://raw.githubusercontent.com/jhduarte89/clima-juazeiro/main/downloads/v2.4.1/Clima-Juazeiro-v2.4.1-Dengue.apk) ou veja as [versões publicadas](https://github.com/jhduarte89/clima-juazeiro/releases). No celular, abra o arquivo e confirme a instalação pelo Android.
 
 Quem usa a edição 2.3 Dengue pode instalar a 2.4 por cima. A partir da 2.4, toque no botão de atualização e escolha **Atualizar aplicativo**. Ali também é possível ativar downloads automáticos em redes sem cobrança por dados enquanto o app estiver aberto. O Android solicita confirmação para instalar. A edição Dengue pode ser instalada ao lado da versão 2.2.
 
